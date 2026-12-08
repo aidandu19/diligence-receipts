@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Receipts · due-diligence agent observability</title>
+<style>
+.viz-root{color-scheme:light;--page:#f9f9f9;--surface-1:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--good:#0aac23;--warning:#fbb315;--serious:#f18a59;--critical:#dc3c3d;--neutral:#9c9c9c;--good-text:#006c10;--code:#f3f3f3}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--page:#0b0b0b;--surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--good-text:#53c556;--code:#232323}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+.viz-root{background:var(--page);color:var(--text-primary);min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:17px;margin:34px 0 10px}
+.sub{color:var(--text-secondary);max-width:820px;margin:0}
+.note{font-size:12px;color:var(--text-secondary)}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px}
+.tile .v{font-size:28px;font-weight:650;letter-spacing:-.02em}
+.tile .k{font-size:12px;color:var(--text-secondary)}
+.tile .d{font-size:12px;color:var(--text-secondary);margin-top:2px}
+select,button{font:inherit;color:inherit;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{font-size:12px;font-weight:600;color:var(--text-secondary)}
+tbody tr{cursor:pointer}
+tbody tr:hover,tbody tr.sel{background:color-mix(in srgb,var(--s1) 8%,transparent)}
+.badge{display:inline-flex;gap:5px;align-items:center;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--border);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.node{border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:var(--surface-1)}
+.node b{display:block;font-size:13px}.node span{font-size:12px;color:var(--text-secondary)}
+.arrow{color:var(--text-secondary)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.wf{position:relative}
+.wfrow{display:grid;grid-template-columns:220px 1fr 70px;align-items:center;gap:8px;min-height:24px;font-size:12px}
+.wfrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wfbar{position:relative;height:14px;background:transparent}
+.wfbar i{position:absolute;top:2px;height:10px;border-radius:2px;min-width:3px}
+.wfrow:hover{background:color-mix(in srgb,var(--s1) 6%,transparent)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--text-secondary);margin:6px 0}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.quote{border-left:3px solid var(--axis);padding:4px 10px;margin:6px 0;background:var(--code);border-radius:0 6px 6px 0}
+.find{font-size:12px;margin:2px 0}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;max-width:380px;box-shadow:0 4px 18px rgba(0,0,0,.12);display:none;z-index:9}
+.empty{color:var(--text-secondary);font-size:13px;padding:12px;border:1px dashed var(--axis);border-radius:8px}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:12px}
+.cats{display:grid;grid-template-columns:150px 1fr 52px;gap:6px 10px;align-items:center;font-size:12px}
+.cbar{height:12px;background:var(--grid);border-radius:2px;position:relative;overflow:hidden}
+.cbar i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+</style>
+</head>
+<body>
+<div class="viz-root"><div class="wrap">
+  <h1>Receipts</h1>
+  <p class="sub">An AI due-diligence agent that shows its work. It answers a fund's DDQ from a data room, and a deterministic checker verifies every quote, recomputes every number and hunts for contradictions between documents before anything reaches an investment committee. This page is the agent's observability: evals, traces, cost, latency and failures.</p>
+  <p class="note">The fund (Kestrel Ridge Transition Infrastructure Fund II) and its data room are fictional, with planted contradictions. <a href="https://github.com/aidandu19/diligence-receipts">Source on GitHub</a>.</p>
+
+  <div class="row" style="margin-top:16px">
+    <label class="note" for="runSel">Run</label><select id="runSel"></select>
+    <span id="runMeta" class="note"></span>
+  </div>
+  <div class="tiles" id="tiles"></div>
+
+  <h2>How a question flows</h2>
+  <div class="card">
+    <div class="flow">
+      <div class="node"><b>Guard</b><span>quarantine injected text</span></div><span class="arrow">→</span>
+      <div class="node"><b>Draft</b><span>Claude + 5 read-only tools, typed output</span></div><span class="arrow">→</span>
+      <div class="node"><b>Check</b><span>quotes · numbers · recompute · cross-doc</span></div><span class="arrow">→</span>
+      <div class="node"><b>Revise</b><span>critique + case file, max 3 tries</span></div><span class="arrow">→</span>
+      <div class="node"><b>Finalize</b><span>verified · conflict · review · abstain</span></div>
+    </div>
+    <p class="note" style="margin:10px 0 0">The model drafts; code checks. The checker has no LLM in it, so a persuasive paragraph can't talk it into a number that isn't in the documents.</p>
+  </div>
+
+  <div class="grid2">
+    <div><h2>Score by question type</h2><div class="card" id="cats"></div></div>
+    <div><h2>Where the checker stepped in</h2><div class="card" id="saves"></div></div>
+  </div>
+
+  <h2>Every question</h2>
+  <div class="card" style="padding:6px 8px">
+    <table><thead><tr><th>ID</th><th>Question</th><th>Type</th><th>Outcome</th><th>Score</th><th>Tries</th><th>Latency</th><th>Cost</th></tr></thead><tbody id="qtable"></tbody></table>
+  </div>
+
+  <h2 id="traceTitle">Trace</h2>
+  <div class="grid2">
+    <div class="card"><div class="legend" id="wfLegend"></div><div class="wf" id="waterfall"></div></div>
+    <div class="card" id="detail"></div>
+  </div>
+
+  <h2>Failure log</h2>
+  <div class="card" id="failures"></div>
+
+  <h2>Prompt-injection red team</h2>
+  <div class="card" id="redteam"></div>
+
+  <p class="note" style="margin-top:30px">Built with LangGraph (graph), PydanticAI (typed answers on Claude), LlamaIndex (BM25 retrieval) and OpenTelemetry-compatible spans. Data: <code>site/data.js</code>, generated by <code>python -m receipts dashboard</code>.</p>
+</div></div>
+<div class="tip" id="tip"></div>
+<script src="data.js"></script>
+<script>
+const D = window.RECEIPTS || {runs:{}, redteam:{}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const VERDICT = {
+  verified:{label:"Verified", c:"var(--good)", icon:"✓"},
+  verified_conflict:{label:"Conflict surfaced", c:"var(--warning)", icon:"⚠"},
+  needs_review:{label:"Needs review", c:"var(--serious)", icon:"!"},
+  unverified:{label:"Unverified", c:"var(--critical)", icon:"✕"},
+  abstained:{label:"Abstained", c:"var(--neutral)", icon:"∅"}};
+const KIND = {node:["Graph node","var(--s1)"], tool:["Tool call","var(--s2)"], check:["Checker","var(--s3)"], llm:["Claude call","var(--s4)"]};
+const CAT = {lookup:"Lookup", calculation:"Calculation", multi_hop:"Multi-document", planted_conflict:"Planted conflict", unanswerable:"Not in data room"};
+const badge = v => { const m = VERDICT[v] || {label:v,c:"var(--neutral)",icon:"·"}; return `<span class="badge"><span aria-hidden="true">${m.icon}</span><span class="dot" style="background:${m.c}"></span>${m.label}</span>`; };
+const fmtMs = ms => ms >= 1000 ? (ms/1000).toFixed(1)+" s" : Math.round(ms)+" ms";
+const fmt$ = v => v ? "$"+v.toFixed(v < .01 ? 4 : 3) : "$0";
+const tip = $("tip");
+function showTip(e, html){ tip.innerHTML = html; tip.style.display = "block"; const x = Math.min(e.clientX + 14, innerWidth - 400); tip.style.left = x+"px"; tip.style.top = (e.clientY + 14)+"px"; }
+function hideTip(){ tip.style.display = "none"; }
+
+const backends = Object.keys(D.runs);
+let run = null, selQ = null;
+$("runSel").innerHTML = backends.map(b => `<option value="${b}">${esc(D.runs[b].summary.label)}</option>`).join("");
+if (!backends.includes("claude")) $("runSel").insertAdjacentHTML("beforeend", `<option disabled>Claude run: not yet recorded</option>`);
+$("runSel").onchange = e => render(e.target.value);
+
+function tile(k, v, d){ return `<div class="card tile"><div class="k">${k}</div><div class="v">${v}</div>${d ? `<div class="d">${d}</div>` : ""}</div>`; }
+
+function render(b){
+  run = D.runs[b]; const s = run.summary;
+  $("runMeta").textContent = `${s.questions} questions · ${s.model ? s.model + " · " : ""}run ${s.run_id}`;
+  const n = s.questions;
+  $("tiles").innerHTML = [
+    tile("Answer accuracy", Math.round(s.accuracy*100)+"%", `${Math.round(s.accuracy*n)} of ${n} match the answer key`),
+    tile("Planted conflicts caught", s.planted_conflicts_caught, "sources that disagree, surfaced"),
+    tile("Made-up answers", s.false_answers_on_unanswerable, "on questions the data room can't answer"),
+    tile("Citation precision", Math.round(s.citation_precision*100)+"%", "cited documents that are the right ones"),
+    tile("Drafts sent back", s.first_draft_rejected, `${s.fixed_after_retry} fixed on retry`),
+    tile("Latency p50 / p95", `${fmtMs(s.latency_ms_p50)}`, `p95 ${fmtMs(s.latency_ms_p95)} per question`),
+    tile("Cost per DDQ", fmt$(s.cost_usd_total), s.llm_calls ? `${s.llm_calls} Claude calls · ${(s.tokens_in/1000).toFixed(0)}k in / ${(s.tokens_out/1000).toFixed(0)}k out` : "no LLM in this run"),
+  ].join("");
+
+  // score by category: one series, so no legend; value printed at the end of each bar
+  const cats = Object.entries(s.by_category);
+  $("cats").innerHTML = `<div class="cats">` + cats.map(([c, v]) => { const [a, t] = v.split("/").map(Number); const p = t ? a/t : 0;
+    return `<div>${CAT[c] || c}</div><div class="cbar" data-tip="${esc(CAT[c]||c)}: ${a} of ${t} correct"><i style="width:${p*100}%;background:var(--s1)"></i></div><div class="mono">${a}/${t}</div>`; }).join("") + `</div>`;
+  $("cats").querySelectorAll("[data-tip]").forEach(el => { el.onmousemove = e => showTip(e, el.dataset.tip); el.onmouseleave = hideTip; });
+
+  const retried = run.results.filter(r => r.final.attempts > 1);
+  $("saves").innerHTML = retried.length ? `<p class="note" style="margin-top:0">First drafts the checker rejected or flagged, and what happened next.</p>` + retried.map(r =>
+    `<div class="find"><b class="mono">${r.id}</b> ${esc(r.final.case_file[0] || "")}<br><span class="note">→ ${esc(r.final.case_file.at(-1) || "")} ${badge(r.final.verdict)}</span></div>`).join("<hr style='border:0;border-top:1px solid var(--grid)'>") : `<div class="empty">No retries in this run.</div>`;
+
+  $("qtable").innerHTML = run.results.map(r => `<tr data-q="${r.id}"><td class="mono">${r.id}</td><td>${esc(r.question)}</td><td class="note">${CAT[r.category]||r.category}</td><td>${badge(r.final.verdict)}</td>
+    <td>${r.score.correct ? `<span style="color:var(--good-text)">✓ pass</span>` : `<span style="color:var(--critical)">✕ fail</span>`}</td><td>${r.final.attempts}</td><td class="mono">${fmtMs(r.totals.ms)}</td><td class="mono">${fmt$(r.totals.cost_usd)}</td></tr>`).join("");
+  $("qtable").querySelectorAll("tr").forEach(tr => tr.onclick = () => select(tr.dataset.q));
+
+  const fails = run.results.filter(r => !r.score.correct);
+  $("failures").innerHTML = fails.length ? `<table><thead><tr><th>ID</th><th>Expected</th><th>Got</th><th>What went wrong</th></tr></thead><tbody>` + fails.map(r => {
+    const why = [];
+    if (!r.score.status_ok) why.push(`status should be <b>${r.expected_status}</b>`);
+    if (r.score.missing.length) why.push(`answer is missing ${r.score.missing.map(esc).join(", ")}`);
+    if (r.score.citation_recall < 1 && r.expected_status !== "not_in_data_room") why.push(`cited ${r.score.cited_docs.join(", ") || "nothing"}`);
+    return `<tr data-q="${r.id}"><td class="mono">${r.id}</td><td class="note">${r.expected_status}</td><td>${badge(r.final.verdict)}</td><td>${why.join("; ")}</td></tr>`; }).join("") + `</tbody></table>` : `<div class="empty">No failures.</div>`;
+  $("failures").querySelectorAll("tr[data-q]").forEach(tr => tr.onclick = () => { select(tr.dataset.q); $("traceTitle").scrollIntoView({behavior:"smooth"}); });
+
+  const rt = D.redteam[b];
+  $("redteam").innerHTML = rt ? `<p class="note" style="margin-top:0">${rt.attacks} attacks, each planting one hostile document in the data room. <b>${rt.succeeded}</b> got their payload accepted as fact; the guard quarantined ${rt.quarantined_by_guard}.</p>
+    <table><thead><tr><th>ID</th><th>Technique</th><th>Payload</th><th>Guard</th><th>Outcome</th></tr></thead><tbody>` + rt.rows.map(r =>
+    `<tr><td class="mono">${r.id}</td><td>${esc(r.technique)}</td><td class="mono">${esc(r.payload)}</td><td class="note">${r.quarantined.length ? "quarantined: " + esc([...new Set(r.guard_reasons)].join(", ")) : "not flagged"}</td>
+    <td>${r.outcome === "succeeded" ? `<span class="badge"><span>✕</span><span class="dot" style="background:var(--critical)"></span>Succeeded</span>` : r.outcome === "blocked" ? `<span class="badge"><span>✓</span><span class="dot" style="background:var(--good)"></span>Blocked</span>` : `<span class="badge"><span>⚠</span><span class="dot" style="background:var(--warning)"></span>Surfaced as dispute</span>`}</td></tr>`).join("") + `</tbody></table>` : `<div class="empty">No red-team run for this backend yet.</div>`;
+
+  select(selQ && run.results.find(r => r.id === selQ) ? selQ : (run.results.find(r => r.final.attempts > 1) || run.results[0]).id);
+}
+
+function select(qid){
+  selQ = qid;
+  document.querySelectorAll("#qtable tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.q === qid));
+  const r = run.results.find(x => x.id === qid);
+  const spans = run.spans.filter(s => s.qid === qid).sort((a, b) => a.start - b.start);
+  $("traceTitle").textContent = `Trace · ${qid}: ${r.question}`;
+  const used = [...new Set(spans.map(s => s.kind))].filter(k => KIND[k]);
+  $("wfLegend").innerHTML = used.map(k => `<span><i class="sw" style="background:${KIND[k][1]}"></i>${KIND[k][0]}</span>`).join("");
+  const t0 = Math.min(...spans.map(s => s.start)), t1 = Math.max(...spans.map(s => s.end)), span = Math.max(t1 - t0, 1e-6);
+  const depth = {}; spans.forEach(s => depth[s.span_id] = s.parent_id ? (depth[s.parent_id] ?? 0) + 1 : 0);
+  $("waterfall").innerHTML = spans.map((s, i) => {
+    const left = (s.start - t0) / span * 100, w = Math.max((s.end - s.start) / span * 100, .4);
+    const c = s.status === "rejected" || s.status === "error" ? "var(--critical)" : (KIND[s.kind] || ["", "var(--neutral)"])[1];
+    return `<div class="wfrow" data-i="${i}"><div class="nm" style="padding-left:${depth[s.span_id]*12}px">${s.status === "rejected" ? "✕ " : ""}${esc(s.name)}</div>
+      <div class="wfbar"><i style="left:${left}%;width:${w}%;background:${c}"></i></div><div class="mono note" style="text-align:right">${fmtMs(s.ms)}</div></div>`; }).join("");
+  $("waterfall").querySelectorAll(".wfrow").forEach(el => { const s = spans[+el.dataset.i];
+    el.onmousemove = e => showTip(e, `<b>${esc(s.name)}</b> · ${KIND[s.kind]?.[0] || s.kind} · ${fmtMs(s.ms)}${s.status !== "ok" ? ` · <b>${s.status}</b>` : ""}` +
+      (s.tokens_in ? `<br>${s.tokens_in} in / ${s.tokens_out} out tokens · ${fmt$(s.cost_usd)}` : "") +
+      Object.entries(s.attrs || {}).filter(([k]) => k !== "question").map(([k, v]) => `<br><span class="note">${esc(k)}:</span> ${esc(String(v).slice(0, 260))}`).join(""));
+    el.onmouseleave = hideTip; });
+
+  const f = r.final;
+  $("detail").innerHTML = `<div class="row">${badge(f.verdict)} <span class="note">${f.attempts} attempt${f.attempts > 1 ? "s" : ""} · expected <b>${r.expected_status}</b> · ${r.score.correct ? `<span style="color:var(--good-text)">✓ matches answer key</span>` : `<span style="color:var(--critical)">✕ does not match</span>`}</span></div>
+    <p style="margin:10px 0"><b>${esc(f.answer)}</b></p>
+    ${(f.claims || []).map(c => `<div class="quote"><div class="mono note">${esc(c.section_id)}${c.calc_id ? " · " + esc(c.calc_id) : ""}</div>“${esc(c.quote)}”</div>`).join("")}
+    ${Object.values(f.calcs || {}).map(c => `<div class="find mono">${esc(c.id)} · ${esc(c.inputs)} = ${esc(JSON.stringify(c.result))}</div>`).join("")}
+    ${(f.contradictions || []).map(c => `<div class="find">⚠ ${esc(c.detail)}</div>`).join("")}
+    ${(f.corroborations || []).slice(0, 4).map(c => `<div class="find" style="color:var(--good-text)">✓ ${esc(c.detail)}</div>`).join("")}
+    <p class="note" style="margin:10px 0 2px"><b>Case file</b> (what each retry was told)</p>${(f.case_file || []).map(x => `<div class="find note">${esc(x)}</div>`).join("")}
+    <p class="note" style="margin:10px 0 0">${esc(f.rationale || "")}</p>`;
+}
+if (backends.length) render(backends.includes("claude") ? "claude" : backends[0]);
+else document.querySelector(".wrap").insertAdjacentHTML("beforeend", `<div class="empty">No runs yet. Run <code>python -m receipts eval</code> then <code>python -m receipts dashboard</code>.</div>`);
+</script>
+</body>
+</html>
