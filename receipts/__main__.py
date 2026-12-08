@@ -20,6 +20,9 @@ def main():
     e.add_argument("--label")
     e.add_argument("--model", default="claude-opus-5-5")
     e.add_argument("--effort", default="high")
+    r = sub.add_parser("redteam")
+    r.add_argument("--backend", default="baseline", choices=["baseline", "claude"])
+    r.add_argument("--model", default="claude-opus-5-5")
     sub.add_parser("dashboard")
     args = p.parse_args()
 
@@ -37,6 +40,9 @@ def main():
         from .evals import run_eval
         kw = {"model": args.model, "effort": args.effort} if args.backend == "claude" else {}
         run_eval(args.key, args.backend, only=args.only, label=args.label, **kw)
+    elif args.cmd == "redteam":
+        from .redteam import run_redteam
+        run_redteam(backend=args.backend, **({"model": args.model} if args.backend == "claude" else {}))
     elif args.cmd == "dashboard":
         from .dashboard import build
         build()
