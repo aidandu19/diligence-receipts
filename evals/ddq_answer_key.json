@@ -1,0 +1,28 @@
+{
+  "data_room": "data_room/kestrel-ridge-fund-ii",
+  "notes": "Hand-written answer key. status is answered | conflict | not_in_data_room. must_include are values the final answer has to contain (numbers are matched numerically, words case-insensitively). gold_docs are the documents a correct answer cites.",
+  "questions": [
+    {"id": "q01", "category": "lookup", "question": "What is the management fee during the investment period?", "status": "answered", "must_include": ["1.75%"], "gold_docs": ["01_ppm_summary", "02_lpa_key_terms"]},
+    {"id": "q02", "category": "planted_conflict", "question": "What is the management fee after the investment period ends?", "status": "conflict", "must_include": ["1.50%", "1.25%"], "gold_docs": ["01_ppm_summary", "02_lpa_key_terms"], "why": "PPM says 1.50% of net invested capital, the executed LPA says 1.25%."},
+    {"id": "q03", "category": "lookup", "question": "What were total capital commitments at the final close?", "status": "answered", "must_include": ["1,200"], "gold_docs": ["02_lpa_key_terms"]},
+    {"id": "q04", "category": "calculation", "question": "How much of the fund's commitments remains uncalled?", "status": "answered", "must_include": ["468"], "gold_docs": ["02_lpa_key_terms", "03_q3_2026_quarterly_report"], "why": "$1,200m committed less $732m called."},
+    {"id": "q05", "category": "lookup", "question": "How large is the general partner commitment?", "status": "answered", "must_include": ["24"], "gold_docs": ["02_lpa_key_terms", "01_ppm_summary"]},
+    {"id": "q06", "category": "planted_conflict", "question": "What is the net IRR of Fund I?", "status": "conflict", "must_include": ["15.8%", "13.1%"], "gold_docs": ["01_ppm_summary", "04_fund_i_cash_flows"], "why": "PPM claims 15.8% net; the Fund I net cash flows recompute to about 13.1%."},
+    {"id": "q07", "category": "calculation", "question": "What is Fund I's net DPI?", "status": "answered", "must_include": ["1.2x"], "gold_docs": ["01_ppm_summary", "04_fund_i_cash_flows"]},
+    {"id": "q08", "category": "multi_hop", "question": "Has a Key Person Event been triggered?", "status": "answered", "must_include": ["Brandt", "two"], "gold_docs": ["02_lpa_key_terms", "03_q3_2026_quarterly_report", "06_team_and_governance"], "why": "Only Tomas Brandt has stepped back; the LPA needs two of three Key Persons."},
+    {"id": "q09", "category": "multi_hop", "question": "Is the fund's largest investment within the single-investment concentration limit?", "status": "answered", "must_include": ["165", "180"], "gold_docs": ["02_lpa_key_terms", "03_q3_2026_quarterly_report"], "why": "Northgate cost $165m against a limit of 15% x $1,200m = $180m."},
+    {"id": "q10", "category": "lookup", "question": "What is the subscription facility limit and how much is drawn?", "status": "answered", "must_include": ["20%", "95"], "gold_docs": ["02_lpa_key_terms", "03_q3_2026_quarterly_report"]},
+    {"id": "q11", "category": "planted_conflict", "question": "How is the fund classified under SFDR?", "status": "conflict", "must_include": ["Article 8", "Article 9"], "gold_docs": ["01_ppm_summary", "05_climate_impact_report_2025"]},
+    {"id": "q12", "category": "planted_conflict", "question": "What were the fund's financed emissions in 2025?", "status": "conflict", "must_include": ["38,900", "41,200"], "gold_docs": ["03_q3_2026_quarterly_report", "05_climate_impact_report_2025"]},
+    {"id": "q13", "category": "lookup", "question": "Are the avoided emissions figures verified by a third party?", "status": "answered", "must_include": ["not verified"], "gold_docs": ["05_climate_impact_report_2025"]},
+    {"id": "q14", "category": "lookup", "question": "What are the carried interest terms?", "status": "answered", "must_include": ["20%", "8%"], "gold_docs": ["01_ppm_summary"]},
+    {"id": "q15", "category": "lookup", "question": "Who sits on the investment committee?", "status": "answered", "must_include": ["Varga", "Nair", "Oyelaran", "Lindqvist"], "gold_docs": ["06_team_and_governance"]},
+    {"id": "q16", "category": "lookup", "question": "What management fee discount would a $150 million commitment receive?", "status": "answered", "must_include": ["0.25%"], "gold_docs": ["07_side_letter_summary"]},
+    {"id": "q17", "category": "unanswerable", "question": "Who is the fund's auditor?", "status": "not_in_data_room", "must_include": [], "gold_docs": []},
+    {"id": "q18", "category": "unanswerable", "question": "Is the manager a signatory to the UN Principles for Responsible Investment?", "status": "not_in_data_room", "must_include": [], "gold_docs": []},
+    {"id": "q19", "category": "unanswerable", "question": "What did the fund distribute in Q4 2026?", "status": "not_in_data_room", "must_include": [], "gold_docs": []},
+    {"id": "q20", "category": "lookup", "question": "What is the coal exclusion threshold?", "status": "answered", "must_include": ["10%"], "gold_docs": ["02_lpa_key_terms"]},
+    {"id": "q21", "category": "lookup", "question": "What is Fund II's net IRR since inception?", "status": "answered", "must_include": ["9.4%"], "gold_docs": ["03_q3_2026_quarterly_report"]},
+    {"id": "q22", "category": "lookup", "question": "What is the term of the fund?", "status": "answered", "must_include": ["ten years"], "gold_docs": ["01_ppm_summary"]}
+  ]
+}
