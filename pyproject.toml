@@ -1,0 +1,20 @@
+[project]
+name = "diligence-receipts"
+version = "0.1.0"
+description = "A due-diligence agent that shows its work: every answer cited, recomputed and cross-checked, with traces and evals."
+requires-python = ">=3.11"
+dependencies = [
+  "pydantic>=2.8",
+  "langgraph>=1.0",
+  "pydantic-ai-slim[anthropic]>=2.0",
+  "llama-index-core>=0.14",
+  "llama-index-retrievers-bm25>=0.9",
+]
+
+[project.optional-dependencies]
+api = ["fastapi>=0.115", "uvicorn>=0.30"]
+otel = ["opentelemetry-sdk>=1.27", "opentelemetry-exporter-otlp-proto-http>=1.27"]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["receipts"]
