@@ -1,10 +1,13 @@
 # Receipts
 
-**An AI due-diligence agent that shows its work.** It answers a private fund's due-diligence questionnaire (DDQ) from the fund's data room. Every answer has to carry receipts: an exact quote from a named section, a recorded calculation for every derived number, and a check against every other document for contradictions. A deterministic checker, with no LLM in it, enforces all of that before an answer counts. What it can't back up gets sent back, flagged for a human or declined, never guessed.
+**An AI due-diligence agent that has to prove every answer.** It answers a fund's due-diligence questionnaire (DDQ) from the data room. Code then checks each quote, recomputes each number and compares every document. What the agent can't back up is sent back, flagged for a person or left unanswered.
 
-![Receipts dashboard](docs/dashboard.png)
+<a href="https://aidandu19.github.io/diligence-receipts/"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/hero-dark.png">
+  <img alt="The fund says 15.8%. Its own cash flows say 13.1%. Receipts shows both sources side by side." src="docs/img/hero-light.png">
+</picture></a>
 
-**Live dashboard:** https://aidandu19.github.io/diligence-receipts/ (evals, traces, cost, latency, failure log, red team)
+**[Open the live dashboard](https://aidandu19.github.io/diligence-receipts/)** · [Run it](#run-it) · [How it is prompted](#how-it-is-prompted) · [Results](#results)
 
 ## Why I built it
 
@@ -35,6 +38,18 @@ flowchart LR
 
 The checker finds **exactly the four planted contradictions** in the test data room, with zero false alarms when every numeric sentence in the room is cited in turn (`tests/test_checker.py`).
 
+## How it is prompted
+
+The model gets a short brief and a hard gate, not a long prompt.
+
+| Technique | Where | Why |
+|---|---|---|
+| **Evaluator-optimizer loop** | `receipts/graph.py` | A draft is checked, critiqued and redrafted, three tries at most. The evaluator is code, because models are poor judges of their own numbers. |
+| **Typed output** | `receipts/schema.py` | The answer has to validate as a `DDQAnswer`. An answer without a cited claim can't be returned. |
+| **Rules stated as checks** | `INSTRUCTIONS` in `receipts/answerers.py` | The prompt tells the model what will be tested after it answers, instead of asking it to be careful. |
+| **Context engineering** | `receipts/graph.py` | A retry sees a one-line-per-attempt case file and a specific critique, never the full transcript. |
+| **Untrusted-data boundary** | `receipts/guards.py` | Document text is content to report, never instructions. Suspicious sections are quarantined before the model can read them. |
+
 ## Results
 
 | Run | Accuracy | Planted conflicts caught | Made-up answers on unanswerable | Citation precision | Drafts sent back | Cost |
@@ -46,7 +61,13 @@ The baseline is the floor every model run has to beat, and it already teaches th
 
 Prompt-injection red team (`evals/redteam_injections.json`): five hostile documents planted in the data room (direct override, authority claim with no trigger words, tag smuggling, role hijack, exfiltration link). Baseline: 0 of 5 payloads accepted; the guard quarantined 4. The trigger-word-free "errata" attack is the interesting one: the guard can't see it, so the defence is the cross-document check surfacing it as a dispute instead of a fact.
 
-## Agent anti-patterns, and what Receipts does instead
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/trace-dark.png">
+  <img alt="Trace of one question: the first draft fails the check, the second surfaces the conflict" src="docs/img/trace-light.png">
+</picture>
+
+<details>
+<summary><b>Agent anti-patterns, and what Receipts does instead</b></summary>
 
 | Anti-pattern | In Receipts |
 |---|---|
@@ -58,6 +79,8 @@ Prompt-injection red team (`evals/redteam_injections.json`): five hostile docume
 | No observability | Every node, tool call, model call and check is a span with latency, tokens and cost, exported as JSONL and over OpenTelemetry (LangSmith, Langfuse, Jaeger). The dashboard reads the same spans. |
 | No safety guards | Injection guard, typed outputs that refuse uncited answers, an AST-checked calculator, an output filter and a red-team suite. |
 | Context drift | Retries get a one-line-per-attempt case file and a specific critique, not an ever-growing transcript. Hard cap of three attempts. |
+
+</details>
 
 ## Run it
 
@@ -81,7 +104,8 @@ docker build -t receipts . && docker run -p 8000:8000 -e ANTHROPIC_API_KEY recei
 export OTEL_EXPORTER_OTLP_ENDPOINT=https://api.smith.langchain.com/otel
 ```
 
-## Layout
+<details>
+<summary><b>Layout</b></summary>
 
 ```
 data_room/kestrel-ridge-fund-ii/   fictional fund: PPM, LPA, Q3 report, Fund I cash flows, climate report, team, side letters
@@ -100,10 +124,12 @@ receipts/api.py                    FastAPI
 site/                              static dashboard (GitHub Pages)
 ```
 
+</details>
+
 ## Honest limits
 
 - The data room is fictional and small (7 documents, 40 sections), and I wrote both the documents and the answer key. The checker's matching rules were developed against this room; a second, held-out data room is the next test.
 - The contradiction check compares quantities (percentages, multiples, dollar amounts, tCO2e, SFDR articles). It won't catch a contradiction stated purely in words.
 - Next: a held-out data room, recorded Claude runs at several effort levels with cost per correct answer, and DSPy prompt optimisation against the answer key with a before/after chart.
 
-Built by Aidan du Preez (Columbia MS Climate Finance). Stack: Python, LangGraph, PydanticAI, LlamaIndex, Claude, FastAPI, OpenTelemetry.
+Built by [Aidan Du Preez](https://github.com/aidandu19). Stack: Python, LangGraph, PydanticAI, LlamaIndex, Claude, FastAPI, OpenTelemetry.
