@@ -3,110 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Receipts · due-diligence agent observability</title>
+<title>Receipts</title>
+<meta name="description" content="An AI due-diligence agent that has to prove every answer. Code checks each quote, recomputes each number and compares every document in the data room.">
 <meta name="claude:search" content="Observability dashboard for an AI due-diligence agent that answers a fund questionnaire from a fictional data room. Shows eval scores against an answer key, a per-question table, span waterfall traces, a failure log and a prompt-injection red team. Similar to an LLM tracing or eval console.">
+<link rel="stylesheet" href="house.css">
 <style>
-.viz-root{color-scheme:light;--page:#f9f9f9;--surface-1:#ffffff;--text-primary:#191919;--text-secondary:#666666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);
---s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--good:#0aac23;--warning:#fbb315;--serious:#f18a59;--critical:#dc3c3d;--neutral:#9c9c9c;--good-text:#006c10;--code:#f3f3f3}
-@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;--page:#0b0b0b;--surface-1:#191919;--text-primary:#efefef;--text-secondary:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);
---s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--good-text:#53c556;--code:#232323}}
-*{box-sizing:border-box}
-body{margin:0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
-.viz-root{background:var(--page);color:var(--text-primary);min-height:100vh}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
-h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
-h2{font-size:17px;margin:34px 0 10px}
-.sub{color:var(--text-secondary);max-width:820px;margin:0}
-.note{font-size:12px;color:var(--text-secondary)}
-.card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:16px}
+:root{--field:light-dark(#ffcfdb,#471a2c);--on-field:light-dark(#2a0713,#ffe4eb);--accent:light-dark(#b0103c,#ff8fab);
+--good:var(--ok);--warning:var(--warn);--serious:var(--warn);--critical:var(--bad);--neutral:var(--mute);--good-text:var(--ok);
+--text-secondary:var(--mute);--grid:var(--rule);--axis:var(--mute);--border:var(--rule);--surface-1:var(--paper);--code:var(--raise);
+--s1:light-dark(#b0103c,#ff8fab);--s2:light-dark(#1f5fbf,#86b6ff);--s3:light-dark(#0b6b3a,#63d297);--s4:light-dark(#8a5200,#f3b84b)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
+.hero .hs-lede{margin:20px 0 26px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;font:650 16px var(--sans);background:var(--on-field);color:var(--field);border:0;cursor:pointer;text-decoration:none!important}
+.btn:hover{opacity:.88}
+.slips{position:relative;display:grid;gap:0;padding-block:6px;color:#1b1b1b}
+.slip{background:#fff;padding:20px 22px;box-shadow:0 1px 0 #0002,0 12px 28px #3a071826;width:88%}
+.slip.a{transform:rotate(-1.6deg)}
+.slip.b{justify-self:end;margin-top:-10px;transform:rotate(1.2deg);background:#fffbe8}
+.slip h3{font-size:15px;margin:0 0 8px}.slip p{margin:0;font-size:16px}
+.slip mark{background:#ffd400;color:inherit;font-weight:750;padding:0 .15em}
+.slip table{width:100%;border-collapse:collapse;font:13px/1.5 var(--mono)}.slip td{padding:1px 0;border:0}.slip td+td{text-align:right}
+.slip tfoot td{border-top:1px solid #1b1b1b;padding-top:6px;font:700 16px var(--sans)}
+.ruling{margin:18px 0 0;color:var(--on-field);font-size:16px}
+.ruling b{font-weight:700}
+.steps{list-style:none;margin:28px auto 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink)}
+.steps li{padding:16px 18px 0 0}.steps b{display:block;font-size:19px;font-weight:700}.steps span{color:var(--mute);font-size:15px}
+.steps li.code b::after{content:"code";margin-left:8px;font:600 13px var(--sans);padding:2px 7px;border-radius:5px;background:var(--field);color:var(--on-field);vertical-align:2px}
+.runbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:18px}
+.tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:22px;margin-top:26px;border-top:2px solid var(--ink);padding-top:16px}
+.tile .v{font-size:clamp(26px,2.6vw,36px);font-weight:700;font-stretch:108%;letter-spacing:-.02em;line-height:1.15}
+.tile .k{font-size:14px;font-weight:600}.tile .d{font-size:14px;color:var(--mute);line-height:1.4;margin-top:2px}
+.note{font-size:14px;color:var(--mute)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px}
-.tile .v{font-size:28px;font-weight:650;letter-spacing:-.02em}
-.tile .k{font-size:12px;color:var(--text-secondary)}
-.tile .d{font-size:12px;color:var(--text-secondary);margin-top:2px}
-select,button{font:inherit;color:inherit;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
-button{cursor:pointer}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
-th{font-size:12px;font-weight:600;color:var(--text-secondary)}
-tbody tr{cursor:pointer}
-tbody tr:hover,tbody tr.sel{background:color-mix(in srgb,var(--s1) 8%,transparent)}
-.badge{display:inline-flex;gap:5px;align-items:center;font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--border);white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
-.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
-.flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
-.node{border:1px solid var(--border);border-radius:8px;padding:8px 12px;background:var(--surface-1)}
-.node b{display:block;font-size:13px}.node span{font-size:12px;color:var(--text-secondary)}
-.arrow{color:var(--text-secondary)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-@media (max-width:860px){.grid2{grid-template-columns:1fr}}
-.wf{position:relative}
-.wfrow{display:grid;grid-template-columns:220px 1fr 70px;align-items:center;gap:8px;min-height:24px;font-size:12px}
+select{font:16px var(--sans);color:inherit;background:var(--raise);border:1px solid var(--rule);border-radius:8px;min-height:44px;padding:0 12px;max-width:100%}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px)}
+.grid2 h2,.hs-band>h2{margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:11px 14px 11px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:14px;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink)}
+tr[data-q]{cursor:pointer}tr[data-q]:hover{background:var(--raise)}tr.sel{background:light-dark(#fff0f4,#2c1a21)}
+.badge{display:inline-flex;gap:6px;align-items:center;font-weight:600;white-space:nowrap}.badge .dot{display:none}
+.mono{font-family:var(--mono);font-size:14px}
+.wfrow{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr) 62px;align-items:center;gap:10px;min-height:30px;font-size:14px}
 .wfrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wfbar{position:relative;height:14px;background:transparent}
-.wfbar i{position:absolute;top:2px;height:10px;border-radius:2px;min-width:3px}
-.wfrow:hover{background:color-mix(in srgb,var(--s1) 6%,transparent)}
-.legend{display:flex;gap:14px;font-size:12px;color:var(--text-secondary);margin:6px 0}
-.legend span{display:inline-flex;align-items:center;gap:5px}
-.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
-.quote{border-left:3px solid var(--axis);padding:4px 10px;margin:6px 0;background:var(--code);border-radius:0 6px 6px 0}
-.find{font-size:12px;margin:2px 0}
-.tip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;max-width:380px;box-shadow:0 4px 18px rgba(0,0,0,.12);display:none;z-index:9}
-.empty{color:var(--text-secondary);font-size:13px;padding:12px;border:1px dashed var(--axis);border-radius:8px}
-code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:12px}
-.cats{display:grid;grid-template-columns:150px 1fr 52px;gap:6px 10px;align-items:center;font-size:12px}
-.cbar{height:12px;background:var(--grid);border-radius:2px;position:relative;overflow:hidden}
-.cbar i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.wfbar{position:relative;height:16px}.wfbar i{position:absolute;top:2px;height:12px;border-radius:2px;min-width:3px}
+.wfrow:hover{background:var(--raise)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 0 10px}.legend span{display:inline-flex;align-items:center;gap:6px}.sw{width:11px;height:11px;border-radius:2px}
+.quote{background:var(--raise);padding:12px 14px;border-radius:6px;margin:8px 0;overflow-wrap:anywhere}
+.find{font-size:14px;margin:6px 0;overflow-wrap:anywhere}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--paper);border-radius:8px;padding:10px 12px;font-size:14px;max-width:380px;display:none;z-index:9}.tip .note{color:inherit;opacity:.75}
+.save{border-top:1px solid var(--rule);padding:14px 0}.save p{margin:4px 0 0}
+.empty{color:var(--mute);font-size:15px;padding:14px;border:1px dashed var(--mute);border-radius:8px}
+code{background:var(--raise);padding:2px 6px;border-radius:4px;font:14px var(--mono);overflow-wrap:anywhere}
+.cats{display:grid;grid-template-columns:140px minmax(0,1fr) 48px;gap:12px;align-items:center;font-size:15px}
+.cbar{height:18px;background:var(--raise);border-radius:3px;overflow:hidden}.cbar i{display:block;height:100%}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:860px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr);border-top:0}.steps li{border-top:1px solid var(--rule);padding:12px 0}
+#qtable td:nth-child(n+6),#qwrap th:nth-child(n+6),#qtable td:nth-child(3),#qwrap th:nth-child(3){display:none}}
+@media(max-width:560px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.slip{width:94%;padding:16px}#qtable td:first-child,#qwrap th:first-child{display:none}
+.cats{grid-template-columns:112px minmax(0,1fr) 44px}.wfrow{grid-template-columns:minmax(0,120px) minmax(0,1fr) 54px}}
 </style>
 </head>
-<body>
-<div class="viz-root"><div class="wrap">
-  <h1>Receipts</h1>
-  <p class="sub">An AI due-diligence agent that shows its work. It answers a fund's DDQ from a data room, and a deterministic checker verifies every quote, recomputes every number and hunts for contradictions between documents before anything reaches an investment committee. This page is the agent's observability: evals, traces, cost, latency and failures.</p>
-  <p class="note">The fund (Kestrel Ridge Transition Infrastructure Fund II) and its data room are fictional, with planted contradictions. <a href="https://github.com/aidandu19/diligence-receipts">Source on GitHub</a>.</p>
-
-  <div class="row" style="margin-top:16px">
-    <label class="note" for="runSel">Run</label><select id="runSel"></select>
-    <span id="runMeta" class="note"></span>
-  </div>
-  <div class="tiles" id="tiles"></div>
-
-  <h2>How a question flows</h2>
-  <div class="card">
-    <div class="flow">
-      <div class="node"><b>Guard</b><span>quarantine injected text</span></div><span class="arrow">→</span>
-      <div class="node"><b>Draft</b><span>Claude + 5 read-only tools, typed output</span></div><span class="arrow">→</span>
-      <div class="node"><b>Check</b><span>quotes · numbers · recompute · cross-doc</span></div><span class="arrow">→</span>
-      <div class="node"><b>Revise</b><span>critique + case file, max 3 tries</span></div><span class="arrow">→</span>
-      <div class="node"><b>Finalize</b><span>verified · conflict · review · abstain</span></div>
+<body class="hs">
+<header class="hs-bar"><b>Receipts</b><nav><a href="https://github.com/aidandu19/diligence-receipts">Source</a><a href="https://github.com/aidandu19">Aidan Du Preez</a></nav></header>
+<section class="hs-field">
+  <div class="hero">
+    <div>
+      <h1>The fund says 15.8%. Its own cash flows say 13.1%.</h1>
+      <p class="hs-lede">Receipts answers a fund's due-diligence questionnaire from its data room. Every answer needs an exact quote, every number is recomputed, and every document is compared with the others before an investment committee sees it.</p>
+      <button class="btn" id="seeTrace">See how it caught this</button>
     </div>
-    <p class="note" style="margin:10px 0 0">The model drafts; code checks. The checker has no LLM in it, so a persuasive paragraph can't talk it into a number that isn't in the documents.</p>
+    <div>
+      <div class="slips">
+        <div class="slip a"><h3>Private placement memorandum</h3><p>Fund I has generated a net IRR of <mark>15.8%</mark>, a net TVPI of 1.9x and a net DPI of 1.2x.</p></div>
+        <div class="slip b"><h3>Fund I cash flows, recomputed</h3><table><tbody><tr><td>Paid in</td><td>$450m</td></tr><tr><td>Distributions</td><td>$540m</td></tr><tr><td>NAV</td><td>$315m</td></tr></tbody><tfoot><tr><td>Net IRR</td><td><mark>13.1%</mark></td></tr></tfoot></table></div>
+      </div>
+      <p class="ruling"><b>Sources disagree.</b> The answer reports both figures instead of picking one. The fund is fictional and the contradiction was planted.</p>
+    </div>
   </div>
+</section>
 
-  <div class="grid2">
-    <div><h2>Score by question type</h2><div class="card" id="cats"></div></div>
-    <div><h2>Where the checker stepped in</h2><div class="card" id="saves"></div></div>
-  </div>
+<section class="hs-band">
+  <h2>The model drafts, code checks</h2>
+  <p class="hs-lede">There is no language model in the checker, so a persuasive paragraph can't talk it into a number that isn't in the documents.</p>
+  <ol class="steps">
+    <li class="code"><b>Guard</b><span>Quarantines text that tries to give the model orders</span></li>
+    <li><b>Draft</b><span>Claude with five read-only tools and a typed answer</span></li>
+    <li class="code"><b>Check</b><span>Quotes, numbers, recomputed returns, other documents</span></li>
+    <li><b>Revise</b><span>A short critique and a case file, three tries at most</span></li>
+    <li class="code"><b>Finalize</b><span>Verified, conflict, needs review or no answer</span></li>
+  </ol>
+</section>
 
+<section class="hs-band">
+  <h2>Recorded runs</h2>
+  <p class="hs-lede">Twenty-two questions with a known answer key. The baseline uses keyword search and no AI model: it is the floor any model run has to beat, and it shows that a verified quote is not always the right answer.</p>
+  <div class="runbar"><label for="runSel">Run</label><select id="runSel"></select><span id="runMeta" class="note"></span></div>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<section class="hs-band"><div class="grid2">
+  <div><h2>Score by question type</h2><div id="cats"></div></div>
+  <div><h2>Where the checker stepped in</h2><div id="saves"></div></div>
+</div></section>
+
+<section class="hs-band">
   <h2>Every question</h2>
-  <div class="card" style="padding:6px 8px">
-    <table><thead><tr><th>ID</th><th>Question</th><th>Type</th><th>Outcome</th><th>Score</th><th>Tries</th><th>Latency</th><th>Cost</th></tr></thead><tbody id="qtable"></tbody></table>
-  </div>
+  <p class="note">Pick a row to open its trace.</p>
+  <div class="hs-scroll" id="qwrap"><table><thead><tr><th>ID</th><th>Question</th><th>Type</th><th>Outcome</th><th>Score</th><th>Tries</th><th>Latency</th><th>Cost</th></tr></thead><tbody id="qtable"></tbody></table></div>
+</section>
 
+<section class="hs-band">
   <h2 id="traceTitle">Trace</h2>
   <div class="grid2">
-    <div class="card"><div class="legend" id="wfLegend"></div><div class="wf" id="waterfall"></div></div>
-    <div class="card" id="detail"></div>
+    <div><div class="legend" id="wfLegend"></div><div class="wf" id="waterfall"></div></div>
+    <div id="detail"></div>
   </div>
+</section>
 
-  <h2>Failure log</h2>
-  <div class="card" id="failures"></div>
-
-  <h2>Prompt-injection red team</h2>
-  <div class="card" id="redteam"></div>
-
-  <p class="note" style="margin-top:30px">Built with LangGraph (graph), PydanticAI (typed answers on Claude), LlamaIndex (BM25 retrieval) and OpenTelemetry-compatible spans. Data: <code>site/data.js</code>, generated by <code>python -m receipts dashboard</code>.</p>
-</div></div>
+<section class="hs-band"><h2>Failure log</h2><div class="hs-scroll" id="failures"></div></section>
+<section class="hs-band"><h2>Prompt-injection red team</h2><div class="hs-scroll" id="redteam"></div></section>
+<footer class="hs-foot">
+  <ul>
+    <li><a href="https://aidandu19.github.io/green-bond-checker/"><b>Green Bond Claim Checker</b>100 frameworks, read page by page</a></li>
+    <li><a href="https://aidandu19.github.io/climate-emulator-stress/"><b>Heat and Value</b>44 years of weather, replayed warmer</a></li>
+    <li><a href="https://aidandu19.github.io/talk-vs-capex/"><b>Talk vs Capex</b>Climate pledges against the money</a></li>
+    <li><a href="https://aidandu19.github.io/poker-lab/"><b>Poker Lab</b>How long until skill shows</a></li>
+    <li><a href="https://github.com/aidandu19/isotherm"><b>isotherm</b>A climate-finance analyst in the terminal</a></li>
+  </ul>
+  <p>Built by Aidan Du Preez with LangGraph, PydanticAI, LlamaIndex and OpenTelemetry spans. The fund and its data room are fictional.</p>
+</footer>
 <div class="tip" id="tip"></div>
 <script src="data.js"></script>
 <script>
@@ -124,6 +150,9 @@ const CAT = {lookup:"Lookup", calculation:"Calculation", multi_hop:"Multi-docume
 const badge = v => { const m = VERDICT[v] || {label:v,c:"var(--neutral)",icon:"·"}; return `<span class="badge"><span aria-hidden="true">${m.icon}</span><span class="dot" style="background:${m.c}"></span>${m.label}</span>`; };
 const fmtMs = ms => ms >= 1000 ? (ms/1000).toFixed(1)+" s" : Math.round(ms)+" ms";
 const fmt$ = v => v ? "$"+v.toFixed(v < .01 ? 4 : 3) : "$0";
+// Section ids such as 05_climate_impact_report_2025#emissions, in words
+const docName = id => { const t = id.split("#")[0].replace(/^\d+_/, "").replace(/_/g, " "); return /^(ppm|lpa)/.test(t) ? t.slice(0, 3).toUpperCase() + t.slice(3) : t; };
+const plain = c => c.detail.replace(/\d\d_[\w#-]+/g, docName).replace(/\bfund i\b/, "Fund I").replace(/^./, x => x.toUpperCase());
 const tip = $("tip");
 function showTip(e, html){ tip.innerHTML = html; tip.style.display = "block"; const x = Math.min(e.clientX + 14, innerWidth - 400); tip.style.left = x+"px"; tip.style.top = (e.clientY + 14)+"px"; }
 function hideTip(){ tip.style.display = "none"; }
@@ -131,10 +160,11 @@ function hideTip(){ tip.style.display = "none"; }
 const backends = Object.keys(D.runs);
 let run = null, selQ = null;
 $("runSel").innerHTML = backends.map(b => `<option value="${b}">${esc(D.runs[b].summary.label)}</option>`).join("");
-if (!backends.includes("claude")) $("runSel").insertAdjacentHTML("beforeend", `<option disabled>Claude run: not yet recorded</option>`);
+if (!backends.includes("claude")) $("runSel").insertAdjacentHTML("beforeend", `<option disabled>Claude run: not recorded yet</option>`);
+$("seeTrace").onclick = () => { select("q07"); $("traceTitle").scrollIntoView({behavior:"smooth"}); };
 $("runSel").onchange = e => render(e.target.value);
 
-function tile(k, v, d){ return `<div class="card tile"><div class="k">${k}</div><div class="v">${v}</div>${d ? `<div class="d">${d}</div>` : ""}</div>`; }
+function tile(k, v, d){ return `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div>${d ? `<div class="d">${d}</div>` : ""}</div>`; }
 
 function render(b){
   run = D.runs[b]; const s = run.summary;
@@ -157,12 +187,12 @@ function render(b){
   $("cats").querySelectorAll("[data-tip]").forEach(el => { el.onmousemove = e => showTip(e, el.dataset.tip); el.onmouseleave = hideTip; });
 
   const retried = run.results.filter(r => r.final.attempts > 1);
-  $("saves").innerHTML = retried.length ? `<p class="note" style="margin-top:0">First drafts the checker rejected or flagged, and what happened next.</p>` + retried.map(r =>
-    `<div class="find"><b class="mono">${r.id}</b> ${esc(r.final.case_file[0] || "")}<br><span class="note">→ ${esc(r.final.case_file.at(-1) || "")} ${badge(r.final.verdict)}</span></div>`).join("<hr style='border:0;border-top:1px solid var(--grid)'>") : `<div class="empty">No retries in this run.</div>`;
+  $("saves").innerHTML = retried.length ? `<p class="note" style="margin-top:0">First drafts it sent back, and what they had missed.</p>` + retried.map(r =>
+    `<div class="save"><h3>${esc(r.question)}</h3>${(r.final.contradictions || []).map(c => `<p>${esc(plain(c))}</p>`).join("")}<p class="note">Settled on try ${r.final.attempts}. ${badge(r.final.verdict)}</p></div>`).join("") : `<div class="empty">No retries in this run.</div>`;
 
-  $("qtable").innerHTML = run.results.map(r => `<tr data-q="${r.id}"><td class="mono">${r.id}</td><td>${esc(r.question)}</td><td class="note">${CAT[r.category]||r.category}</td><td>${badge(r.final.verdict)}</td>
+  $("qtable").innerHTML = run.results.map(r => `<tr data-q="${r.id}" tabindex="0"><td class="mono">${r.id}</td><td>${esc(r.question)}</td><td class="note">${CAT[r.category]||r.category}</td><td>${badge(r.final.verdict)}</td>
     <td>${r.score.correct ? `<span style="color:var(--good-text)">✓ pass</span>` : `<span style="color:var(--critical)">✕ fail</span>`}</td><td>${r.final.attempts}</td><td class="mono">${fmtMs(r.totals.ms)}</td><td class="mono">${fmt$(r.totals.cost_usd)}</td></tr>`).join("");
-  $("qtable").querySelectorAll("tr").forEach(tr => tr.onclick = () => select(tr.dataset.q));
+  $("qtable").querySelectorAll("tr").forEach(tr => { tr.onclick = () => select(tr.dataset.q); tr.onkeydown = e => { if (e.key === "Enter") { select(tr.dataset.q); $("traceTitle").scrollIntoView({behavior:"smooth"}); } }; });
 
   const fails = run.results.filter(r => !r.score.correct);
   $("failures").innerHTML = fails.length ? `<table><thead><tr><th>ID</th><th>Expected</th><th>Got</th><th>What went wrong</th></tr></thead><tbody>` + fails.map(r => {
@@ -187,7 +217,7 @@ function select(qid){
   document.querySelectorAll("#qtable tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.q === qid));
   const r = run.results.find(x => x.id === qid);
   const spans = run.spans.filter(s => s.qid === qid).sort((a, b) => a.start - b.start);
-  $("traceTitle").textContent = `Trace · ${qid}: ${r.question}`;
+  $("traceTitle").textContent = `Trace: ${r.question}`;
   const used = [...new Set(spans.map(s => s.kind))].filter(k => KIND[k]);
   $("wfLegend").innerHTML = used.map(k => `<span><i class="sw" style="background:${KIND[k][1]}"></i>${KIND[k][0]}</span>`).join("");
   const t0 = Math.min(...spans.map(s => s.start)), t1 = Math.max(...spans.map(s => s.end)), span = Math.max(t1 - t0, 1e-6);
@@ -214,7 +244,7 @@ function select(qid){
     <p class="note" style="margin:10px 0 0">${esc(f.rationale || "")}</p>`;
 }
 if (backends.length) render(backends.includes("claude") ? "claude" : backends[0]);
-else document.querySelector(".wrap").insertAdjacentHTML("beforeend", `<div class="empty">No runs yet. Run <code>python -m receipts eval</code> then <code>python -m receipts dashboard</code>.</div>`);
+else $("tiles").insertAdjacentHTML("beforebegin", `<div class="empty">No runs yet. Run <code>python -m receipts eval</code> then <code>python -m receipts dashboard</code>.</div>`);
 </script>
 </body>
 </html>

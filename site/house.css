@@ -1,0 +1,47 @@
+/* House style shared by every project on github.com/aidandu19.
+   One typeface, one page grammar, one colour field per project.
+   A page sets --field, --on-field and --accent, then uses the parts below. */
+@font-face{font-family:"Mona Sans";src:url(mona-sans.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap}
+:root{color-scheme:light dark;
+  --paper:light-dark(#fff,#101113);--raise:light-dark(#f5f5f3,#1a1b1e);--ink:light-dark(#141414,#f1f0ec);
+  --mute:light-dark(#5c5c58,#a5a49e);--rule:light-dark(#dededa,#313236);
+  --field:light-dark(#141414,#f1f0ec);--on-field:light-dark(#fff,#141414);--accent:light-dark(#c2261c,#ff8a73);
+  --ok:light-dark(#0b6b3a,#63d297);--warn:light-dark(#8a5200,#f3b84b);--bad:light-dark(#b3201a,#ff8a80);
+  --sans:"Mona Sans",system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --gutter:max(5vw,16px);--measure:66ch}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+.hs{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+.hs h1,.hs h2,.hs h3{font-family:var(--sans);text-wrap:balance;margin:0}
+.hs h1{font-size:clamp(34px,5vw,64px);line-height:1.02;font-weight:750;font-stretch:112%;letter-spacing:-.025em}
+.hs h2{font-size:clamp(24px,2.6vw,34px);line-height:1.12;font-weight:700;font-stretch:108%;letter-spacing:-.015em}
+.hs h3{font-size:18px;line-height:1.3;font-weight:650}
+.hs table,.hs .num{font-variant-numeric:tabular-nums}
+.hs a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+.hs a:hover{text-decoration-thickness:2px}
+.hs :focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+/* Bar at the top and the links to the other projects at the bottom */
+.hs-bar{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;justify-content:space-between;
+  padding:12px var(--gutter);background:var(--field);color:var(--on-field);font-size:15px}
+.hs-bar b{font-weight:700;font-stretch:108%}
+.hs-bar nav{display:flex;gap:20px}
+.hs-bar a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.hs-bar a:hover{text-decoration:underline}
+.hs-foot{margin-top:clamp(48px,7vw,96px);padding:clamp(28px,4vw,56px) var(--gutter);background:var(--field);color:var(--on-field)}
+.hs-foot>*{max-width:1240px;margin-inline:auto}
+.hs-foot ul{list-style:none;padding:0;margin-block:0 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:20px 28px}
+.hs-foot li a{display:block;text-decoration:none;padding-block:6px}
+.hs-foot li b{display:block;font-size:18px;font-weight:700;font-stretch:108%}
+.hs-foot li a:hover b{text-decoration:underline}
+.hs-foot p{font-size:14px;margin-block:0}
+
+.hs-field{background:var(--field);color:var(--on-field);padding:clamp(24px,4vw,56px) var(--gutter) clamp(32px,5vw,72px)}
+.hs-band{padding:clamp(40px,5.5vw,80px) var(--gutter) 0}
+.hs-field>*,.hs-band>*{max-width:1240px;margin-inline:auto}
+.hs-lede{font-size:clamp(17px,1.5vw,20px);line-height:1.5;max-width:var(--measure)}
+.hs-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.hs-band>.hs-lede,.hs-band>.note{max-width:1240px;padding-right:calc(100% - var(--measure));margin-top:14px}
